@@ -1,0 +1,404 @@
+================================================================================
+DCCN CISCO PACKET TRACER - SIMPLE STEPS AFTER OPENING EACH .pkt FILE
+================================================================================
+Note: All .pkt files already have devices, cables, PC IPs, and router configs.
+For any Router CLI command: Click Router -> CLI tab -> press Enter -> type: enable
+For any PC command: Click PC -> Desktop -> Command Prompt
+Tip: After opening a file, wait ~20-30s (or click Fast Forward Time twice) so
+all link lights turn green and routing protocols converge.
+================================================================================
+
+--------------------------------------------------------------------------------
+EXPERIMENT 1: Two-Lab LAN with Class C Private IPs
+Open: Exp_01_Two_Lab_LAN\Exp_01_Two_Lab_LAN.pkt
+--------------------------------------------------------------------------------
+Step 1: Check interfaces and routes on R1
+  R1# show ip interface brief
+  R1# show ip route
+  (Look for directly connected C 192.168.1.0/24 and C 192.168.2.0/24)
+
+Step 2: Test ping from PC1 Command Prompt
+  C:\> ping 192.168.1.11     (PC2 in same LAN)
+  C:\> ping 192.168.1.1      (Default gateway R1)
+  C:\> ping 192.168.2.10     (PC3 in Lab 2)
+  C:\> ping 192.168.2.11     (PC4 in Lab 2)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 2: Three Routers in a Line with Static Routes
+Open: Exp_02_Three_Routers_Static\Exp_02_Three_Routers_Static.pkt
+--------------------------------------------------------------------------------
+Step 1: Check routing tables on R1, R2, R3
+  R1# show ip route
+  R2# show ip route
+  R3# show ip route
+  (Look for S static routes to remote networks)
+
+Step 2: Ping and trace route from PC1 Command Prompt
+  C:\> ping 192.168.2.10
+  C:\> tracert 192.168.2.10
+  (Hops: 192.168.1.1 -> 10.0.12.2 -> 10.0.23.2 -> 192.168.2.10)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 3: RIPv2 vs OSPF on Three Routers
+Open Part 1: Exp_03_RIPv2_vs_OSPF\Exp_03_RIPv2_vs_OSPF_Phase1_RIPv2.pkt
+Open Part 2: Exp_03_RIPv2_vs_OSPF\Exp_03_RIPv2_vs_OSPF.pkt
+--------------------------------------------------------------------------------
+[Part 1 - RIPv2 file]
+Step 1: Wait ~30s for RIP updates, then check R1 routing table
+  R1# show ip route
+  (Look for R routes: [120/1] for 10.0.23.0/30, [120/2] for 192.168.2.0/24)
+
+Step 2: Ping PC2 from PC1 Command Prompt
+  C:\> ping 192.168.2.10
+
+[Part 2 - OSPF file]
+Step 3: Wait ~30s for OSPF convergence, then check neighbors and routes on R1
+  R1# show ip ospf neighbor   (Should show FULL)
+  R1# show ip route           (Look for O routes: [110/2] and [110/3])
+
+Step 4: Ping PC2 from PC1 Command Prompt
+  C:\> ping 192.168.2.10
+
+--------------------------------------------------------------------------------
+EXPERIMENT 4: Subnetting 192.168.20.0/24 into 4 Subnets
+Open: Exp_04_Subnetting_4_Subnets\Exp_04_Subnetting_4_Subnets.pkt
+--------------------------------------------------------------------------------
+Step 1: Check connected /26 subnets on R1
+  R1# show ip route
+  (Look for 192.168.20.0/26 and 192.168.20.64/26)
+
+Step 2: Ping Student Lab PCs from Faculty_PC1 Command Prompt
+  C:\> ping 192.168.20.70
+  C:\> ping 192.168.20.71
+
+--------------------------------------------------------------------------------
+EXPERIMENT 5: Router as DHCP Server (192.168.10.0/24)
+Open: Exp_05_Router_DHCP_Server\Exp_05_Router_DHCP_Server.pkt
+--------------------------------------------------------------------------------
+Step 1: On PC1, PC2, PC3, PC4 -> Desktop -> IP Configuration
+  (If IP is not shown yet, click Static then DHCP to request an IP)
+
+Step 2: Check assigned IPs on each PC Command Prompt
+  C:\> ipconfig /all
+  (Should get 192.168.10.11 to .14, Gateway 192.168.10.1, DNS 8.8.8.8)
+
+Step 3: Check DHCP leases on R1
+  R1# show ip dhcp binding
+  R1# show ip dhcp pool
+
+Step 4: Ping from PC1 Command Prompt
+  C:\> ping 192.168.10.1
+  C:\> ping 192.168.10.12
+
+--------------------------------------------------------------------------------
+EXPERIMENT 6: Three-LAN Office Network
+Open: Exp_06_Three_LAN_Office\Exp_06_Three_LAN_Office.pkt
+--------------------------------------------------------------------------------
+Step 1: Check all 3 interfaces on R1
+  R1# show ip interface brief
+  (G0/0, G0/1, G0/2 should all be up/up)
+
+Step 2: Ping across LANs
+  On PC1 Command Prompt:
+    C:\> ping 192.168.2.10
+    C:\> ping 192.168.3.10
+  On PC3 Command Prompt:
+    C:\> ping 192.168.3.11
+
+--------------------------------------------------------------------------------
+EXPERIMENT 7: Head Office & Branch Office Static Routing
+Open: Exp_07_Head_Branch_Static\Exp_07_Head_Branch_Static.pkt
+--------------------------------------------------------------------------------
+Step 1: Check static routes on HeadOffice and BranchOffice
+  HeadOffice# show ip route   (S 192.168.20.0/24 via 10.1.1.2)
+  BranchOffice# show ip route (S 192.168.10.0/24 via 10.1.1.1)
+
+Step 2: Ping Branch PCs from HO_PC1 Command Prompt
+  C:\> ping 192.168.20.10
+  C:\> ping 192.168.20.11
+
+--------------------------------------------------------------------------------
+EXPERIMENT 8: RIPv2 with Passive Interface on LANs
+Open: Exp_08_RIPv2_Passive_Interface\Exp_08_RIPv2_Passive_Interface.pkt
+--------------------------------------------------------------------------------
+Step 1: Check passive interfaces on R1 and R2
+  R1# show ip protocols       (Passive Interface: GigabitEthernet0/0)
+  R2# show ip protocols       (Passive Interface: GigabitEthernet0/1)
+
+Step 2: Watch RIP updates (only sent out WAN, not LAN)
+  R1# debug ip rip
+  (Wait ~30s to see updates sent only on G0/1, then turn off debug:)
+  R1# undebug all
+  (Or switch to Simulation Mode and filter for RIPv2)
+
+Step 3: Ping PC2 from PC1 Command Prompt
+  C:\> ping 192.168.2.10
+
+--------------------------------------------------------------------------------
+EXPERIMENT 9: Subnetting 192.168.50.0/24 into 8 Subnets
+Open: Exp_09_Subnetting_8_Subnets\Exp_09_Subnetting_8_Subnets.pkt
+--------------------------------------------------------------------------------
+Step 1: Check connected /27 subnets on R1
+  R1# show ip route
+  (Look for 192.168.50.0/27, .32/27, .64/27)
+
+Step 2: Ping Dept 2 and Dept 3 from Dept1_PC1 Command Prompt
+  C:\> ping 192.168.50.40
+  C:\> ping 192.168.50.70
+
+--------------------------------------------------------------------------------
+EXPERIMENT 10: Router with Two DHCP Pools (Faculty & Student)
+Open: Exp_10_Two_DHCP_Pools\Exp_10_Two_DHCP_Pools.pkt
+--------------------------------------------------------------------------------
+Step 1: On Faculty_PC1, Faculty_PC2, Student_PC1, Student_PC2:
+  Open Desktop -> IP Configuration (toggle Static -> DHCP if IP is blank)
+
+Step 2: Check IPs on PC Command Prompts
+  On Faculty_PC1 & PC2:
+    C:\> ipconfig   (Should get 192.168.10.11+, Gateway 192.168.10.1)
+  On Student_PC1 & PC2:
+    C:\> ipconfig   (Should get 192.168.20.11+, Gateway 192.168.20.1)
+
+Step 3: Check DHCP bindings on R1
+  R1# show ip dhcp binding
+  R1# show ip dhcp pool
+
+Step 4: Ping Student_PC1's IP from Faculty_PC1 Command Prompt
+  C:\> ping 192.168.20.11
+
+--------------------------------------------------------------------------------
+EXPERIMENT 11: Campus Block LAN with Class B Private IPs
+Open: Exp_11_Class_B_Campus_LAN\Exp_11_Class_B_Campus_LAN.pkt
+--------------------------------------------------------------------------------
+Step 1: Check Class B routes on R1
+  R1# show ip route   (Look for 172.16.0.0/16 and 172.17.0.0/16)
+
+Step 2: Ping from BlockA_PC1 Command Prompt
+  C:\> ping 172.16.1.11     (Block A)
+  C:\> ping 172.17.1.10     (Block B)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 12: Static Routes on Middle Router & Default Routes on Edge
+Open: Exp_12_Middle_Static_Edge_Default\Exp_12_Middle_Static_Edge_Default.pkt
+--------------------------------------------------------------------------------
+Step 1: Check default routes on edge routers R1 and R3
+  R1# show ip route   (Look for S* 0.0.0.0/0)
+  R3# show ip route   (Look for S* 0.0.0.0/0)
+
+Step 2: Check static routes on middle router R2
+  R2# show ip route   (Look for S 192.168.1.0/24 and S 192.168.2.0/24)
+
+Step 3: Ping PC2 from PC1 Command Prompt
+  C:\> ping 192.168.2.10
+
+--------------------------------------------------------------------------------
+EXPERIMENT 13: Single-Area OSPF on Triangle Topology & Link Failover
+Open: Exp_13_OSPF_Triangle_Failover\Exp_13_OSPF_Triangle_Failover.pkt
+--------------------------------------------------------------------------------
+Step 1: Check normal OSPF state on R1 and trace route from PC1
+  R1# show ip ospf neighbor   (2 neighbors: 2.2.2.2 and 3.3.3.3 FULL)
+  R1# show ip route           (192.168.3.0/24 via 10.0.13.2, cost 2)
+  On PC1: C:\> tracert 192.168.3.10   (Direct: R1 -> R3 -> PC3)
+
+Step 2: Shut down the R1-R3 link on R1 to simulate link failure
+  R1# configure terminal
+  R1(config)# interface GigabitEthernet0/2
+  R1(config-if)# shutdown
+  R1(config-if)# end
+
+Step 3: Verify automatic failover via R2
+  R1# show ip route           (192.168.3.0/24 now via 10.0.12.2, cost 3)
+  On PC1: C:\> ping 192.168.3.10
+  On PC1: C:\> tracert 192.168.3.10   (Rerouted: R1 -> R2 -> R3 -> PC3)
+
+Step 4: Restore the link on R1 and re-check route
+  R1# configure terminal
+  R1(config)# interface GigabitEthernet0/2
+  R1(config-if)# no shutdown
+  R1(config-if)# end
+  R1# show ip route           (Reverts to 10.0.13.2)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 14: Subnetting 192.168.100.0/24 into 2 Subnets
+Open: Exp_14_Subnetting_2_Subnets\Exp_14_Subnetting_2_Subnets.pkt
+--------------------------------------------------------------------------------
+Step 1: Check /25 subnets on R1
+  R1# show ip route   (Look for 192.168.100.0/25 and 192.168.100.128/25)
+
+Step 2: Ping Student PCs from Faculty_PC1 Command Prompt
+  C:\> ping 192.168.100.140
+  C:\> ping 192.168.100.141
+
+--------------------------------------------------------------------------------
+EXPERIMENT 15: Remote DHCP Server with DHCP Relay Agent
+Open: Exp_15_DHCP_Relay_Agent\Exp_15_DHCP_Relay_Agent.pkt
+--------------------------------------------------------------------------------
+Step 1: On PC1 and PC2 -> Desktop -> IP Configuration
+  (Toggle Static -> DHCP if IP is not assigned yet)
+
+Step 2: Verify relayed DHCP IPs on PC1 & PC2 Command Prompt
+  C:\> ipconfig /all
+  (Should receive 192.168.10.10 / .11 with Gateway 192.168.10.1)
+
+Step 3: Ping remote DHCP Server from PC1 Command Prompt
+  C:\> ping 192.168.20.10
+
+--------------------------------------------------------------------------------
+EXPERIMENT 16: Two-Floor Company LAN with Class A Private IPs
+Open: Exp_16_Class_A_Two_Floor_LAN\Exp_16_Class_A_Two_Floor_LAN.pkt
+--------------------------------------------------------------------------------
+Step 1: Check Class A routes on R1
+  R1# show ip route   (Look for 10.1.0.0/24 and 10.2.0.0/24)
+
+Step 2: Ping from F1_PC1 Command Prompt
+  C:\> ping 10.1.0.12   (Floor 1)
+  C:\> ping 10.2.0.10   (Floor 2)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 17: Four Routers in Series with Static Routes
+Open: Exp_17_Four_Routers_Static\Exp_17_Four_Routers_Static.pkt
+--------------------------------------------------------------------------------
+Step 1: Check static routes on all 4 routers
+  R1# show ip route
+  R2# show ip route
+  R3# show ip route
+  R4# show ip route
+
+Step 2: Ping and trace route from PC1 Command Prompt
+  C:\> ping 192.168.2.10
+  C:\> tracert 192.168.2.10
+  (Hops: 192.168.1.1 -> 10.0.12.2 -> 10.0.23.2 -> 10.0.34.2 -> 192.168.2.10)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 18: RIPv2 vs OSPF on 4 Routers (Serial) & Link Failure
+Open Part 1: Exp_18_Four_Routers_RIPv2_OSPF\Exp_18_Four_Routers_RIPv2_OSPF_Phase1_RIPv2.pkt
+Open Part 2: Exp_18_Four_Routers_RIPv2_OSPF\Exp_18_Four_Routers_RIPv2_OSPF.pkt
+--------------------------------------------------------------------------------
+[Part 1 - RIPv2 file]
+Step 1: Check RIP hop-count metrics on R1
+  R1# show ip route   ([120/1], [120/2], [120/3])
+
+Step 2: Test link failure on R2 and check slow RIP convergence on R1
+  R2# configure terminal
+  R2(config)# interface Serial0/0/1
+  R2(config-if)# shutdown
+  R1# show ip route   (Takes up to 180s-240s timers to purge)
+  Restore:
+  R2(config-if)# no shutdown
+  R2(config-if)# end
+
+[Part 2 - OSPF file]
+Step 3: Check OSPF cost metrics on R1 (Serial cost = 64, GE = 1)
+  R1# show ip route   ([110/128], [110/192], [110/193])
+
+Step 4: Test link failure on R2 and observe fast OSPF convergence
+  R2# configure terminal
+  R2(config)# interface Serial0/0/1
+  R2(config-if)# shutdown
+  R1# show ip route   (Converges in seconds)
+  Restore:
+  R2(config-if)# no shutdown
+  R2(config-if)# end
+
+Step 5: Ping PC2 from PC1 Command Prompt
+  C:\> ping 192.168.2.10
+
+--------------------------------------------------------------------------------
+EXPERIMENT 19: Subnetting 192.168.5.0/24 into 16 Subnets
+Open: Exp_19_Subnetting_16_Subnets\Exp_19_Subnetting_16_Subnets.pkt
+--------------------------------------------------------------------------------
+Step 1: Check /28 subnets on R1
+  R1# show ip route   (Look for 192.168.5.0/28, .16/28, .32/28)
+
+Step 2: Ping Office 2 and Office 3 from Off1_PC1 Command Prompt
+  C:\> ping 192.168.5.20
+  C:\> ping 192.168.5.40
+
+--------------------------------------------------------------------------------
+EXPERIMENT 20: Packet Tracer Server as DHCP & Release/Renew
+Open: Exp_20_Server_DHCP_Release_Renew\Exp_20_Server_DHCP_Release_Renew.pkt
+--------------------------------------------------------------------------------
+Step 1: Ensure PC1, PC2, PC3 have DHCP IPs (Desktop -> IP Configuration -> DHCP)
+  (They get 172.16.1.10, 172.16.1.11, 172.16.1.12)
+
+Step 2: On PC1 Command Prompt, test DHCP release and renew
+  C:\> ipconfig /all       (Shows 172.16.1.10, DHCP Server 172.16.1.2)
+  C:\> ipconfig /release
+  C:\> ipconfig            (IPv4 becomes 0.0.0.0)
+  C:\> ipconfig /renew     (Re-acquires 172.16.1.10+)
+
+Step 3: Ping PC2 from PC1 Command Prompt
+  C:\> ping 172.16.1.11
+
+--------------------------------------------------------------------------------
+EXPERIMENT 21: Library & Administration Block LAN
+Open: Exp_21_Library_Admin_LAN\Exp_21_Library_Admin_LAN.pkt
+--------------------------------------------------------------------------------
+Step 1: Check interfaces on R1
+  R1# show ip interface brief   (G0/0 and G0/1 up/up)
+
+Step 2: Ping from Lib_PC1 Command Prompt
+  C:\> ping 192.168.10.12   (Library PC3)
+  C:\> ping 192.168.20.10   (Admin PC1)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 22: Hub-and-Spoke Topology with Static Routes
+Open: Exp_22_Hub_and_Spoke_Static\Exp_22_Hub_and_Spoke_Static.pkt
+--------------------------------------------------------------------------------
+Step 1: Check routing tables on HeadOffice, Branch1, Branch2
+  HeadOffice# show ip route
+  Branch1# show ip route
+  Branch2# show ip route
+
+Step 2: Ping branches from HO_PC1 Command Prompt
+  C:\> ping 192.168.20.10
+  C:\> ping 192.168.30.10
+
+Step 3: Trace spoke-to-hub-to-spoke path from BR1_PC1 Command Prompt
+  C:\> ping 192.168.30.10
+  C:\> tracert 192.168.30.10   (Branch1 -> HeadOffice -> Branch2)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 23: Running RIPv2 and OSPF Simultaneously (AD Comparison)
+Open: Exp_23_RIPv2_OSPF_AD\Exp_23_RIPv2_OSPF_AD.pkt
+--------------------------------------------------------------------------------
+Step 1: Check active protocols and preferred routes on R1
+  R1# show ip protocols       (Both rip AD 120 and ospf 1 AD 110 active)
+  R1# show ip route           (Shows O [110/...] routes, NOT R, since 110 < 120)
+  R1# show ip rip database    (RIP still receives routes in background)
+
+Step 2: (Optional) Remove OSPF on R1 to watch fallback to RIP
+  R1# configure terminal
+  R1(config)# no router ospf 1
+  R1(config)# end
+  R1# show ip route           (Now shows R [120/...] routes)
+
+--------------------------------------------------------------------------------
+EXPERIMENT 24: VLSM Subnetting of 192.168.30.0/24
+Open: Exp_24_VLSM_Subnetting\Exp_24_VLSM_Subnetting.pkt
+--------------------------------------------------------------------------------
+Step 1: Check VLSM subnets on R1
+  R1# show ip route   (192.168.30.0/25, .128/26, .192/27)
+
+Step 2: Ping Dept B and Dept C from DeptA_PC1 Command Prompt
+  C:\> ping 192.168.30.140
+  C:\> ping 192.168.30.200
+
+--------------------------------------------------------------------------------
+EXPERIMENT 25: Small DHCP Pool Exhaustion & APIPA Observation
+Open: Exp_25_DHCP_Small_Pool_APIPA\Exp_25_DHCP_Small_Pool_APIPA.pkt
+--------------------------------------------------------------------------------
+Step 1: Request DHCP on PC1, PC2, PC3 first (Desktop -> IP Configuration -> DHCP)
+  (Only 3 IPs exist in pool: PC1-PC3 get 192.168.99.4, .5, .6)
+
+Step 2: Now request DHCP on PC4 and PC5 (Desktop -> IP Configuration -> DHCP)
+  (Pool is full -> shows "DHCP failed. APIPA is being used.")
+
+Step 3: Check bindings on R1
+  R1# show ip dhcp binding   (3 bindings: .4, .5, .6)
+  R1# show ip dhcp pool      (Leased addresses: 3)
+
+Step 4: Check APIPA address on PC4 & PC5 Command Prompt
+  C:\> ipconfig
+  (Shows 169.254.x.x, Mask 255.255.0.0, no gateway)
+  (PC4 can ping PC5's 169.254.x.x, but cannot ping PC1-PC3 or R1)
